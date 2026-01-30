@@ -2,22 +2,33 @@
 
 Configurazione per impostare lo sfondo aziendale (desktop e schermata di blocco) per tutti gli utenti, impedendo loro di modificarlo.
 
+## Quick Start - Intune con Gruppo AD
+
+**Per l'implementazione completa con Intune e Azure AD, segui la guida: [GUIDA-INTUNE-AD.md](GUIDA-INTUNE-AD.md)**
+
 ## Requisiti
 
 - Windows 10/11 Pro, Enterprise o Education
 - Privilegi di amministratore
 - Immagini in formato JPG o PNG (consigliato: 1920x1080 o superiore)
+- Per Intune: licenze Microsoft 365 E3/E5 o Intune standalone
 
 ## Struttura del Progetto
 
 ```
 .
-├── Set-CompanyWallpaper.ps1    # Script PowerShell principale
+├── Set-CompanyWallpaper.ps1       # Script PowerShell per deployment manuale/SCCM
+├── GUIDA-INTUNE-AD.md             # Guida passo-passo per Intune + Azure AD
 ├── intune/
-│   ├── custom-oma-uri.json     # Configurazione OMA-URI per Intune
-│   └── device-restrictions.json # Restrizioni dispositivo per Intune
+│   ├── custom-oma-uri.json        # Configurazione OMA-URI per Intune
+│   ├── device-restrictions.json   # Restrizioni dispositivo per Intune
+│   └── scripts/
+│       ├── Create-AzureADGroup.ps1     # Crea gruppo Azure AD
+│       ├── Deploy-CompanyWallpaper.ps1 # Script deployment immagini (per Intune)
+│       ├── Detect-CompanyWallpaper.ps1 # Script detection (per Remediation)
+│       └── Deploy-IntunePolicy.ps1     # Crea e assegna policy via Graph API
 ├── gpo/
-│   └── wallpaper-gpo.admx      # Template ADMX per GPO
+│   └── wallpaper-gpo-instructions.txt  # Istruzioni per GPO
 └── README.md
 ```
 
