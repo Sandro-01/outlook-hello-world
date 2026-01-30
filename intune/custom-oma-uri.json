@@ -1,0 +1,36 @@
+{
+    "$schema": "https://raw.githubusercontent.com/microsoftgraph/powershell-intune-samples/master/DeviceConfiguration/JSON/CustomPolicy_schema.json",
+    "displayName": "Company Wallpaper and Lockscreen Policy",
+    "description": "Imposta lo sfondo aziendale per desktop e schermata di blocco. Gli utenti non possono modificare lo sfondo.",
+    "@odata.type": "#microsoft.graph.windows10CustomConfiguration",
+    "omaSettings": [
+        {
+            "@odata.type": "#microsoft.graph.omaSettingString",
+            "displayName": "Desktop Wallpaper - Image Path",
+            "description": "Percorso dell'immagine per lo sfondo del desktop",
+            "omaUri": "./Vendor/MSFT/Personalization/DesktopImageUrl",
+            "value": "C:\\Company\\Wallpapers\\desktop.jpg"
+        },
+        {
+            "@odata.type": "#microsoft.graph.omaSettingInteger",
+            "displayName": "Desktop Wallpaper - Status",
+            "description": "Abilita lo sfondo aziendale per il desktop",
+            "omaUri": "./Vendor/MSFT/Personalization/DesktopImageStatus",
+            "value": 1
+        },
+        {
+            "@odata.type": "#microsoft.graph.omaSettingString",
+            "displayName": "Lock Screen - Image Path",
+            "description": "Percorso dell'immagine per la schermata di blocco",
+            "omaUri": "./Vendor/MSFT/Personalization/LockScreenImageUrl",
+            "value": "C:\\Company\\Wallpapers\\lockscreen.jpg"
+        },
+        {
+            "@odata.type": "#microsoft.graph.omaSettingInteger",
+            "displayName": "Lock Screen - Status",
+            "description": "Abilita lo sfondo aziendale per la schermata di blocco",
+            "omaUri": "./Vendor/MSFT/Personalization/LockScreenImageStatus",
+            "value": 1
+        }
+    ]
+}

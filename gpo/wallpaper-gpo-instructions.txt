@@ -1,0 +1,175 @@
+================================================================================
+ISTRUZIONI GPO - SFONDO AZIENDALE DESKTOP E LOCKSCREEN
+================================================================================
+
+PREREQUISITI:
+- Accesso alla Group Policy Management Console (GPMC)
+- Privilegi di Domain Admin o delegati
+- Le immagini devono essere accessibili da tutti i PC (share di rete o copia locale)
+
+================================================================================
+PARTE 1: CONFIGURAZIONE SFONDO DESKTOP
+================================================================================
+
+1. Aprire Group Policy Management Console (gpmc.msc)
+
+2. Creare una nuova GPO o modificarne una esistente:
+   - Tasto destro sulla OU desiderata > "Create a GPO in this domain, and Link it here"
+   - Nome suggerito: "Company Wallpaper Policy"
+
+3. Modificare la GPO (tasto destro > Edit)
+
+4. Navigare a:
+   User Configuration
+   └── Policies
+       └── Administrative Templates
+           └── Desktop
+               └── Desktop
+
+5. Configurare "Desktop Wallpaper":
+   - Doppio click sulla policy
+   - Selezionare "Enabled"
+   - Wallpaper Name: inserire il percorso
+     * Percorso UNC: \\server\share\wallpaper.jpg
+     * Oppure locale: C:\Company\Wallpapers\desktop.jpg
+   - Wallpaper Style: selezionare "Fill" (raccomandato)
+   - Click OK
+
+6. Configurare "Prevent changing desktop background":
+   - Doppio click sulla policy
+   - Selezionare "Enabled"
+   - Click OK
+
+================================================================================
+PARTE 2: CONFIGURAZIONE SCHERMATA DI BLOCCO
+================================================================================
+
+1. Nella stessa GPO, navigare a:
+   Computer Configuration
+   └── Policies
+       └── Administrative Templates
+           └── Control Panel
+               └── Personalization
+
+2. Configurare "Force a specific default lock screen and logon image":
+   - Doppio click sulla policy
+   - Selezionare "Enabled"
+   - Path to local lock screen image: C:\Company\Wallpapers\lockscreen.jpg
+   - Click OK
+
+   NOTA: Per la lockscreen, l'immagine DEVE essere in un percorso locale.
+         Se usate uno share di rete, dovete prima copiare l'immagine localmente.
+
+3. Configurare "Prevent changing lock screen and logon image":
+   - Doppio click sulla policy
+   - Selezionare "Enabled"
+   - Click OK
+
+================================================================================
+PARTE 3: DISABILITARE WINDOWS SPOTLIGHT
+================================================================================
+
+1. Navigare a:
+   Computer Configuration
+   └── Policies
+       └── Administrative Templates
+           └── Windows Components
+               └── Cloud Content
+
+2. Abilitare le seguenti policy:
+   - "Turn off all Windows Spotlight features" → Enabled
+   - "Do not suggest third-party content in Windows spotlight" → Enabled
+   - "Turn off Windows Spotlight on lock screen" → Enabled
+
+================================================================================
+PARTE 4: DISTRIBUZIONE IMMAGINI (Opzionale - via GPO Preferences)
+================================================================================
+
+Se volete copiare automaticamente le immagini sui PC:
+
+1. Nella GPO, navigare a:
+   Computer Configuration
+   └── Preferences
+       └── Windows Settings
+           └── Files
+
+2. Tasto destro > New > File
+
+3. Configurare:
+   - Action: Replace
+   - Source file(s): \\server\share\wallpapers\desktop.jpg
+   - Destination file: C:\Company\Wallpapers\desktop.jpg
+
+4. Ripetere per lockscreen.jpg
+
+5. Creare la cartella di destinazione:
+   Computer Configuration
+   └── Preferences
+       └── Windows Settings
+           └── Folders
+
+   - Action: Create
+   - Path: C:\Company\Wallpapers
+
+================================================================================
+PARTE 5: APPLICAZIONE E VERIFICA
+================================================================================
+
+1. Applicare la GPO:
+   - Collegare la GPO alla OU corretta
+   - Sui client, eseguire: gpupdate /force
+   - Riavviare il PC per la lockscreen
+
+2. Verificare l'applicazione:
+   - Comando: gpresult /r
+   - Oppure: rsop.msc (Resultant Set of Policy)
+
+3. Controllare i registri applicati:
+
+   Per il wallpaper desktop (utente):
+   HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\System
+   - Wallpaper = C:\Company\Wallpapers\desktop.jpg
+
+   HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\ActiveDesktop
+   - NoChangingWallPaper = 1
+
+   Per la lockscreen (computer):
+   HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Personalization
+   - LockScreenImage = C:\Company\Wallpapers\lockscreen.jpg
+   - NoChangingLockScreen = 1
+
+================================================================================
+RISOLUZIONE PROBLEMI
+================================================================================
+
+PROBLEMA: Lo sfondo non viene applicato
+- Verificare che l'immagine esista e sia accessibile
+- Controllare i permessi sulla share/cartella
+- Verificare che la GPO sia collegata all'OU corretta
+- Eseguire gpresult /h report.html per analisi dettagliata
+
+PROBLEMA: L'utente riesce ancora a cambiare lo sfondo
+- Verificare che "Prevent changing desktop background" sia Enabled
+- Controllare che non ci siano GPO in conflitto (precedenza)
+- Verificare il Resultant Set of Policy (rsop.msc)
+
+PROBLEMA: La lockscreen mostra ancora Windows Spotlight
+- Assicurarsi di aver disabilitato tutte le policy di Cloud Content
+- Verificare che la GPO sia applicata a livello Computer (non User)
+- Potrebbe essere necessario attendere il prossimo ciclo di refresh GPO
+
+PROBLEMA: "Immagine non trovata" sulla lockscreen
+- La lockscreen NON supporta percorsi UNC (\\server\share)
+- L'immagine DEVE essere in un percorso locale (C:\...)
+- Usare GPO Preferences per copiare prima l'immagine localmente
+
+================================================================================
+FORMATO IMMAGINI SUPPORTATO
+================================================================================
+
+- Formati: JPG, JPEG, PNG, BMP
+- Risoluzione consigliata: 1920x1080 o superiore
+- Dimensione massima: 256 KB per best practice
+- Aspect ratio: 16:9 per la maggior parte dei monitor
+
+================================================================================

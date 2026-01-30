@@ -1,0 +1,16 @@
+{
+    "$schema": "https://raw.githubusercontent.com/microsoftgraph/powershell-intune-samples/master/DeviceConfiguration/JSON/DeviceConfiguration_schema.json",
+    "displayName": "Block Wallpaper and Lockscreen Changes",
+    "description": "Impedisce agli utenti di modificare lo sfondo del desktop e della schermata di blocco",
+    "@odata.type": "#microsoft.graph.windows10GeneralConfiguration",
+    "personalizationDesktopImageUrl": "C:\\Company\\Wallpapers\\desktop.jpg",
+    "personalizationLockScreenImageUrl": "C:\\Company\\Wallpapers\\lockscreen.jpg",
+    "lockScreenBlockCortana": true,
+    "windowsSpotlightBlocked": true,
+    "windowsSpotlightBlockOnActionCenter": true,
+    "windowsSpotlightBlockTailoredExperiences": true,
+    "windowsSpotlightBlockThirdPartyNotifications": true,
+    "windowsSpotlightBlockWelcomeExperience": true,
+    "windowsSpotlightBlockWindowsTips": true,
+    "settingsBlockPersonalization": true
+}
