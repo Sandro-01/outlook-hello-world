@@ -45,26 +45,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# Funzione per logging
-function Write-Log {
-    param([string]$Message, [string]$Level = "INFO")
-    $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-    $logMessage = "[$timestamp] [$Level] $Message"
-    Write-Host $logMessage
-    Add-Content -Path "C:\Company\Logs\wallpaper.log" -Value $logMessage -ErrorAction SilentlyContinue
-}
-
 # Crea le cartelle necessarie
 function Initialize-Folders {
     $folders = @(
-        "C:\Company\Wallpapers",
-        "C:\Company\Logs"
+        "C:\Company\Wallpapers"
     )
 
     foreach ($folder in $folders) {
         if (-not (Test-Path $folder)) {
             New-Item -ItemType Directory -Path $folder -Force | Out-Null
-            Write-Log "Creata cartella: $folder"
         }
     }
 }
@@ -77,13 +66,10 @@ function Get-ImageFromUrl {
     )
 
     try {
-        Write-Log "Download immagine da: $Url"
         Invoke-WebRequest -Uri $Url -OutFile $DestinationPath -UseBasicParsing
-        Write-Log "Immagine salvata in: $DestinationPath"
         return $true
     }
     catch {
-        Write-Log "Errore nel download: $_" -Level "ERROR"
         return $false
     }
 }
@@ -93,7 +79,6 @@ function Set-DesktopWallpaper {
     param([string]$ImagePath)
 
     if (-not (Test-Path $ImagePath)) {
-        Write-Log "Immagine wallpaper non trovata: $ImagePath" -Level "ERROR"
         return $false
     }
 
@@ -110,8 +95,6 @@ function Set-DesktopWallpaper {
         Set-ItemProperty -Path $regPath -Name "DesktopImageUrl" -Value $ImagePath -Type String
         Set-ItemProperty -Path $regPath -Name "DesktopImageStatus" -Value 1 -Type DWord
 
-        Write-Log "Wallpaper desktop impostato: $ImagePath"
-
         # Blocca la modifica del wallpaper
         $policyPath = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System"
         if (-not (Test-Path $policyPath)) {
@@ -127,11 +110,9 @@ function Set-DesktopWallpaper {
         }
         Set-ItemProperty -Path $activeDesktopPath -Name "NoChangingWallPaper" -Value 1 -Type DWord
 
-        Write-Log "Modifica wallpaper bloccata per gli utenti"
         return $true
     }
     catch {
-        Write-Log "Errore nell'impostazione del wallpaper: $_" -Level "ERROR"
         return $false
     }
 }
@@ -141,7 +122,6 @@ function Set-LockScreen {
     param([string]$ImagePath)
 
     if (-not (Test-Path $ImagePath)) {
-        Write-Log "Immagine lockscreen non trovata: $ImagePath" -Level "ERROR"
         return $false
     }
 
@@ -156,8 +136,6 @@ function Set-LockScreen {
         Set-ItemProperty -Path $regPath -Name "LockScreenImagePath" -Value $ImagePath -Type String
         Set-ItemProperty -Path $regPath -Name "LockScreenImageUrl" -Value $ImagePath -Type String
         Set-ItemProperty -Path $regPath -Name "LockScreenImageStatus" -Value 1 -Type DWord
-
-        Write-Log "Schermata di blocco impostata: $ImagePath"
 
         # Blocca la modifica della schermata di blocco
         $personalizePath = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization"
@@ -176,11 +154,9 @@ function Set-LockScreen {
         Set-ItemProperty -Path $cloudContentPath -Name "DisableWindowsSpotlightFeatures" -Value 1 -Type DWord
         Set-ItemProperty -Path $cloudContentPath -Name "DisableWindowsSpotlightOnLockScreen" -Value 1 -Type DWord
 
-        Write-Log "Modifica schermata di blocco bloccata per gli utenti"
         return $true
     }
     catch {
-        Write-Log "Errore nell'impostazione della lockscreen: $_" -Level "ERROR"
         return $false
     }
 }
@@ -205,16 +181,13 @@ public class Wallpaper {
         $SPIF_SENDCHANGE = 0x02
 
         [Wallpaper]::SystemParametersInfo($SPI_SETDESKWALLPAPER, 0, $ImagePath, $SPIF_UPDATEINIFILE -bor $SPIF_SENDCHANGE)
-
-        Write-Log "Wallpaper applicato all'utente corrente"
     }
     catch {
-        Write-Log "Errore nell'applicazione immediata del wallpaper: $_" -Level "WARNING"
+        # Errore silenzioso nell'applicazione immediata del wallpaper
     }
 }
 
 # Main
-Write-Log "=== Avvio configurazione sfondo aziendale ==="
 
 # Inizializza le cartelle
 Initialize-Folders
@@ -228,17 +201,6 @@ if ($LockscreenUrl) {
     Get-ImageFromUrl -Url $LockscreenUrl -DestinationPath $LockscreenPath
 }
 
-# Verifica che le immagini esistano
-if (-not (Test-Path $WallpaperPath)) {
-    Write-Log "ATTENZIONE: Immagine wallpaper non presente in $WallpaperPath" -Level "WARNING"
-    Write-Log "Copiare l'immagine nella posizione indicata prima di eseguire lo script"
-}
-
-if (-not (Test-Path $LockscreenPath)) {
-    Write-Log "ATTENZIONE: Immagine lockscreen non presente in $LockscreenPath" -Level "WARNING"
-    Write-Log "Copiare l'immagine nella posizione indicata prima di eseguire lo script"
-}
-
 # Imposta wallpaper desktop
 if (Test-Path $WallpaperPath) {
     $resultWallpaper = Set-DesktopWallpaper -ImagePath $WallpaperPath
@@ -250,15 +212,11 @@ if (Test-Path $LockscreenPath) {
     $resultLockscreen = Set-LockScreen -ImagePath $LockscreenPath
 }
 
-Write-Log "=== Configurazione completata ==="
-Write-Log "Potrebbe essere necessario un riavvio per applicare tutte le modifiche"
-
 # Riepilogo
 Write-Host "`n========================================" -ForegroundColor Cyan
 Write-Host "RIEPILOGO CONFIGURAZIONE" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "Wallpaper Desktop: $WallpaperPath"
 Write-Host "Lockscreen: $LockscreenPath"
-Write-Host "Log: C:\Company\Logs\wallpaper.log"
 Write-Host "`nGli utenti NON potranno modificare lo sfondo." -ForegroundColor Yellow
 Write-Host "Riavviare il computer per applicare le modifiche." -ForegroundColor Yellow
